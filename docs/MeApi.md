@@ -723,10 +723,10 @@ Name | Type | Description  | Required | Notes
 
 ## read_channel
 
-> read_channel(channel_id)
+> read_channel(channel_id, until)
 チャンネルを既読にする
 
-自分が未読のチャンネルを既読にします。
+自分の未読を指定したメッセージまで既読にします。until を省略するとチャンネル全体が対象です。 メッセージは作成日時の昇順、同一日時の場合はメッセージIDの昇順で扱います。 同じチャンネルの既読済みの投稿、自分の投稿、削除済みの投稿も指定できます。
 
 ### Parameters
 
@@ -734,6 +734,7 @@ Name | Type | Description  | Required | Notes
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **channel_id** | **uuid::Uuid** | チャンネルUUID | [required] |
+**until** | Option<**uuid::Uuid**> | 既読にする範囲の終点となるメッセージID（指定したメッセージを含む） |  |
 
 ### Return type
 
