@@ -29,9 +29,12 @@ pub struct UnreadChannel {
     /// チャンネルの最新の未読メッセージの日時
     #[serde(rename = "updatedAt")]
     pub updated_at: chrono::DateTime<chrono::FixedOffset>,
-    /// そのチャンネルの未読の中で最も古いメッセージのid
+    /// チャンネルの最古の未読メッセージのID。同時刻の場合は最小のID
     #[serde(rename = "oldestMessageId")]
     pub oldest_message_id: uuid::Uuid,
+    /// チャンネルの最新の未読メッセージのID。同時刻の場合は最大のID
+    #[serde(rename = "latestMessageId")]
+    pub latest_message_id: uuid::Uuid,
 }
 
 impl UnreadChannel {
@@ -43,6 +46,7 @@ impl UnreadChannel {
         since: chrono::DateTime<chrono::FixedOffset>,
         updated_at: chrono::DateTime<chrono::FixedOffset>,
         oldest_message_id: uuid::Uuid,
+        latest_message_id: uuid::Uuid,
     ) -> UnreadChannel {
         UnreadChannel {
             channel_id,
@@ -51,6 +55,7 @@ impl UnreadChannel {
             since,
             updated_at,
             oldest_message_id,
+            latest_message_id,
         }
     }
 }

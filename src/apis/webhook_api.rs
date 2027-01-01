@@ -255,15 +255,17 @@ pub async fn delete_webhook(
     }
 }
 
-/// 指定されたWebhookが投稿したメッセージを削除します。 アーカイブされているチャンネルのメッセージを削除することはできません。
+/// 指定されたWebhookが投稿したメッセージを削除します。 `X-TRAQ-Signature`ヘッダーが必須です。 アーカイブされているチャンネルのメッセージを削除することはできません。 このAPIでは、SecretのないWebhookのメッセージを削除することはできません。
 pub async fn delete_webhook_message(
     configuration: &configuration::Configuration,
     webhook_id: &str,
     message_id: &str,
+    x_traq_signature: &str,
 ) -> Result<(), Error<DeleteWebhookMessageError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_webhook_id = webhook_id;
     let p_path_message_id = message_id;
+    let p_header_x_traq_signature = x_traq_signature;
 
     let uri_str = format!(
         "{}/webhooks/{webhookId}/messages/{messageId}",
@@ -278,12 +280,7 @@ pub async fn delete_webhook_message(
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
     }
-    if let Some(ref token) = configuration.oauth_access_token {
-        req_builder = req_builder.bearer_auth(token.to_owned());
-    };
-    if let Some(ref token) = configuration.bearer_access_token {
-        req_builder = req_builder.bearer_auth(token.to_owned());
-    };
+    req_builder = req_builder.header("X-TRAQ-Signature", p_header_x_traq_signature.to_string());
 
     let req = req_builder.build()?;
     let resp = configuration.client.execute(req).await?;
