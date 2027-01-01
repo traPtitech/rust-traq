@@ -17,9 +17,9 @@ pub struct Channel {
     /// チャンネルUUID
     #[serde(rename = "id")]
     pub id: uuid::Uuid,
-    /// 親チャンネルUUID
-    #[serde(rename = "parentId", deserialize_with = "Option::deserialize")]
-    pub parent_id: Option<uuid::Uuid>,
+    /// 親チャンネルUUID。ルートチャンネルの場合は `00000000-0000-0000-0000-000000000000` を返します。
+    #[serde(rename = "parentId")]
+    pub parent_id: uuid::Uuid,
     /// チャンネルがアーカイブされているかどうか
     #[serde(rename = "archived")]
     pub archived: bool,
@@ -41,7 +41,7 @@ impl Channel {
     /// チャンネル
     pub fn new(
         id: uuid::Uuid,
-        parent_id: Option<uuid::Uuid>,
+        parent_id: uuid::Uuid,
         archived: bool,
         force: bool,
         topic: String,
