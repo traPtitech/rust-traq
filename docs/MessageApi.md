@@ -401,10 +401,10 @@ Name | Type | Description  | Required | Notes
 
 ## remove_message_stamp
 
-> remove_message_stamp(message_id, stamp_id)
+> remove_message_stamp(message_id, stamp_id, user_ids)
 スタンプを消す
 
-指定したメッセージから指定した自身が押したスタンプを削除します。
+指定したメッセージから指定したユーザーの指定したスタンプを削除します。
 
 ### Parameters
 
@@ -413,6 +413,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **message_id** | **uuid::Uuid** | メッセージUUID | [required] |
 **stamp_id** | **uuid::Uuid** | スタンプUUID | [required] |
+**user_ids** | Option<[**Vec<uuid::Uuid>**](Uuid__Uuid.md)> | スタンプを削除する対象のユーザーIDです。 未指定の場合は、自分が押したスタンプを削除します。 自分のユーザーIDのみを指定する場合は、通常ユーザーもBotも利用できます。 他のユーザーIDを指定できるのはBotのみで、自分のメッセージに対してのみ利用できます。 |  |
 
 ### Return type
 
@@ -472,7 +473,7 @@ Name | Type | Description  | Required | Notes
 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
-**word** | Option<**String**> | 検索ワード Simple-Query-String-Syntaxをパースして検索します  |  |
+**word** | Option<**String**> | 検索文字列。 `\"` で囲んだ文字列は、空白や記号も含めてそのまま検索します。 引用符内で `\"` や `\\` 自体を検索するには、それぞれ `\\\"`、`\\\\` と書きます。 例えば、`\"a\\\"b\"` で `a\"b` を検索できます。  - NOT検索: 語句の前に `-` を付けて除外できます。 - AND検索: 語句の間を半角スペースまたは `+` で区切ることで、全ての語句を含む投稿を検索できます。 - OR検索: `|` で繋いだ語句のうち、少なくとも一つを含む投稿を検索できます。 - グループ: `()` を使って条件をまとめることができます。  |  |
 **after** | Option<**chrono::DateTime<chrono::FixedOffset>**> | 投稿日時が指定日時より後 |  |
 **before** | Option<**chrono::DateTime<chrono::FixedOffset>**> | 投稿日時が指定日時より前 |  |
 **r#in** | Option<**uuid::Uuid**> | メッセージが投稿されたチャンネル |  |
