@@ -200,6 +200,8 @@ pub enum LinkExternalAccountError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum ReadChannelError {
+    Status400(),
+    Status404(),
     UnknownValue(serde_json::Value),
 }
 
@@ -1360,13 +1362,15 @@ pub async fn link_external_account(
     }
 }
 
-/// 自分が未読のチャンネルを既読にします。
+/// 自分の未読を指定したメッセージまで既読にします。until を省略するとチャンネル全体が対象です。 メッセージは作成日時の昇順、同一日時の場合はメッセージIDの昇順で扱います。 同じチャンネルの既読済みの投稿、自分の投稿、削除済みの投稿も指定できます。
 pub async fn read_channel(
     configuration: &configuration::Configuration,
     channel_id: &str,
+    until: Option<&str>,
 ) -> Result<(), Error<ReadChannelError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_channel_id = channel_id;
+    let p_query_until = until;
 
     let uri_str = format!(
         "{}/users/me/unread/{channelId}",
@@ -1377,6 +1381,9 @@ pub async fn read_channel(
         .client
         .request(reqwest::Method::DELETE, &uri_str);
 
+    if let Some(ref param_value) = p_query_until {
+        req_builder = req_builder.query(&[("until", &param_value.to_rfc3339())]);
+    }
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
     }
