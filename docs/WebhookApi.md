@@ -110,10 +110,10 @@ Name | Type | Description  | Required | Notes
 
 ## delete_webhook_message
 
-> delete_webhook_message(webhook_id, message_id)
+> delete_webhook_message(webhook_id, message_id, x_traq_signature)
 Webhookの投稿メッセージを削除
 
-指定されたWebhookが投稿したメッセージを削除します。 アーカイブされているチャンネルのメッセージを削除することはできません。
+指定されたWebhookが投稿したメッセージを削除します。 `X-TRAQ-Signature`ヘッダーが必須です。 アーカイブされているチャンネルのメッセージを削除することはできません。 このAPIでは、SecretのないWebhookのメッセージを削除することはできません。
 
 ### Parameters
 
@@ -122,6 +122,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **webhook_id** | **uuid::Uuid** | WebhookUUID | [required] |
 **message_id** | **uuid::Uuid** | メッセージUUID | [required] |
+**x_traq_signature** | **String** | 削除するメッセージのID(小文字・ハイフン付きのUUID文字列)を、WebhookのSecretを鍵としてHMAC-SHA1で計算し、16進数にしたもの | [required] |
 
 ### Return type
 
@@ -129,7 +130,7 @@ Name | Type | Description  | Required | Notes
 
 ### Authorization
 
-[OAuth2](../README.md#OAuth2), [bearerAuth](../README.md#bearerAuth)
+No authorization required
 
 ### HTTP request headers
 
@@ -309,7 +310,7 @@ Webhookにメッセージを投稿します。 secureなウェブフックに対
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **webhook_id** | **uuid::Uuid** | WebhookUUID | [required] |
-**x_traq_signature** | Option<**String**> | リクエストボディシグネチャ(Secretが設定されている場合は必須) |  |
+**x_traq_signature** | Option<**String**> | リクエストボディを、WebhookのSecretを鍵としてHMAC-SHA1で計算し、16進数にしたもの(Secretが設定されている場合は必須) |  |
 **x_traq_channel_id** | Option<**String**> | 投稿先のチャンネルID(変更する場合) |  |
 **embed** | Option<**i32**> | メンション・チャンネルリンクを自動埋め込みする場合に1を指定する |  |[default to 0]
 **body** | Option<**String**> |  |  |
